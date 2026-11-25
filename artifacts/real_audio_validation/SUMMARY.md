@@ -68,12 +68,14 @@ Full per-seed JSON is in `iterations/`.
 ### Data-budget effect (important)
 An earlier **smaller-budget** run (600 synthetic, UrbanSound8K capped at 60/category -> 360 clips, 60 epochs, 218 real test) over 10 seeds gave **65.8% +/- 3.5%**. Increasing the real-data budget to the full mapped corpus raises the result to **80.2% +/- 4.0%**. The archived small-budget run is preserved in `iterations_small_budget_10seed/`. The improvement is driven by the amount of real training audio, not by any architectural change.
 
-## 6. Adding FSC22 (Forest Dataset)
+## 6. FSC22 (Exploratory; Pending Verification)
 
-FSC22 was added to supply real `chainsaw` and forest-domain audio, which ESC-50 and UrbanSound8K lack.
+> **Status: UNVERIFIED AND PENDING VALIDATION.** The figures below are preliminary exploratory results, not validated manuscript results. Per-run FSC22 outputs and a complete experiment protocol are not archived here. FSC22 was not used in the five-seed ESC-50 + UrbanSound8K experiment reported in section 5 (80.2% mean accuracy). Do not cite these FSC22 figures as established results until the experiments are reproduced and documented.
 
-- **Full FSC22 mapping (all 27 classes):** 71.3% overall. Much of FSC22 is free-field field recordings of non-incident sounds (rain, insects, birds, etc.) whose acoustic character differs from the urban/ESC-50 pool; adding all of it degrades the aggregate.
-- **Minimal FSC22 mapping (Chainsaw + Gunshot only):** 77.9% overall, **gunshot recall 91.5%**, **chainsaw recall 60.5%**. FSC22 clearly helps the two under-covered incident classes, but its noisy clips slightly reduce the aggregate relative to ESC-50+US8K.
+FSC22 was explored as an additional forest-audio dataset. The repository contains a loader, but the available records do not establish a reproducible FSC22 evaluation.
+
+- **Unverified preliminary figure — full FSC22 mapping (all 27 classes):** 71.3% overall.
+- **Unverified preliminary figure — minimal FSC22 mapping (Chainsaw + Gunshot only):** 77.9% overall, with 91.5% gunshot recall and 60.5% chainsaw recall reported.
 
 ## 7. Honest Ceiling
 
@@ -82,11 +84,11 @@ On this 4-class incident taxonomy the model plateaus in the **~80-84%** real-onl
 Contributing factors:
 - The ~16k-parameter SNN and the coarse 4-class taxonomy integrate very different acoustic sources (e.g. `vehicle` = engine + car horn + train + airplane + helicopter + siren).
 - Domain mismatch: `ambient` is validated on *urban* clips (air conditioner, street music) rather than the forest ambience the class targets.
-- `chainsaw` has very small real support in the combined ESC-50+US8K pool (no real chainsaw); only FSC22 provides it.
+- `chainsaw` has limited real support from the 40 mapped ESC-50 clips in the combined ESC-50+US8K pool. FSC22 has additional Chainsaw recordings, but its evaluation remains unverified and pending.
 - Reaching >90% would require architectural/taxonomy changes (out of scope here) or substantially more curated real data per incident class.
 
 ## 8. Limitations
-- **Gunshot** evaluated with real audio only via UrbanSound8K; **chainsaw** only via FSC22.
+- **Gunshot** is evaluated in the completed experiments via UrbanSound8K; **chainsaw** has limited support via ESC-50. FSC22 could add forest-domain examples for both classes, but that evaluation is pending.
 - **Ambient** validated on urban ambience (semantic mismatch vs forest target).
 - **Non-standard folds:** UrbanSound8K's official 10-fold protocol is not used (random stratified splits instead), preventing direct comparison with published UrbanSound8K benchmarks.
 - **Clip length:** 5 s source clips padded to the model's 10 s window.

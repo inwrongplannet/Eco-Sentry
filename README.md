@@ -8,7 +8,7 @@
 [![Tests](https://img.shields.io/badge/Tests-145%20passing-brightgreen?style=for-the-badge)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-[Overview](#overview) • [Quick start](#quick-start) • [Pipeline](#pipeline-architecture) • [Results](#measured-results) • [Testing](#testing) • [Documentation](#documentation)
+[Overview](#overview) • [Quick start](#quick-start) • [Pipeline](#pipeline-architecture) • [Results](#measured-results) • [Data validation](#data-and-real-audio-validation) • [Testing](#testing) • [Documentation](#documentation)
 
 </div>
 
@@ -42,9 +42,9 @@ pip install -r requirements.txt
 python -m ecosentry run --preset quick
 ```
 
-This runs every stage end to end in about 16 seconds — synthesises a forest audio corpus, encodes it to spikes, trains the SNN, fires real alerts through encryption and the mesh, and prints an acceptance table. Artifacts land in `artifacts/`.
+This runs every stage end to end in about 16 seconds — synthesises a forest audio corpus, encodes it to spikes, trains the SNN, sends sample alerts through encryption and the mesh, and prints an acceptance table. Artifacts land in `artifacts/`.
 
-For full fidelity (600 clips of 10 s, 120 epochs) — about 7 minutes on a laptop CPU:
+For full fidelity (600 clips of 10 s, 120 epochs; runtime varies by host):
 
 ```bash
 python -m ecosentry run --preset full
@@ -79,13 +79,13 @@ if result["alert"]:
   <img src="./assets/readme/section-pipeline.svg" width="100%" alt="Pipeline architecture section header">
 </p>
 
-| Stage | Module | What it does | Latency | Power |
+| Stage | Module | What it does | Estimated latency | Modelled/assumed power |
 |---|---|---|---|---|
 | ARCH_1 | `arch1_audio.py` | Load, resample, bandpass (100 Hz–8 kHz), STFT, 64-band mel, dB | <100 ms | 2 mW |
 | ARCH_2 | `arch2_spikes.py` | LIF neurons (one per mel band), TTFS encoding, sparse spike trains | <50 ms | 1 mW |
 | ARCH_3 | `arch3_dataset.py` | Forest-specific normalization, stratified splits, augmentation (600 to 1200) | batch | — |
 | ARCH_4 | `arch4_training.py` | 2-layer SNN (64-128-64-4), surrogate-gradient BPTT, Adam, early stopping | 6 min | — |
-| ARCH_5 | `arch5_inference.py` | Edge inference, adaptive thresholds, temporal debouncing, INT8 quantisation | <100 ms | 3 mW |
+| ARCH_5 | `arch5_inference.py` | Edge inference, adaptive thresholds, temporal debouncing, INT8 quantisation | <100 ms | 30 mW |
 | ARCH_6 | `arch6_payload.py` | JSON to zlib to AES-256-CBC to envelope, store-and-forward queue | <8 ms | <1 mW |
 | ARCH_6 | `arch6_beacon.py` | 16-byte critical event beacon with truncated HMAC-SHA256 | <1 ms | — |
 | ARCH_7 | `arch7_energy.py` | Battery discharge, solar harvest, 30-day mission projection | <100 ms | — |
@@ -107,29 +107,30 @@ python -m ecosentry synth     --out samples/ --count 6            # write exampl
 ---
 
 <p align="center">
-  <img src="./assets/readme/section-results.svg" width="100%" alt="Measured results section header">
+  <img src="./assets/readme/section-results.svg" width="100%" alt="Software and modelled results section header">
 </p>
 
-From `--preset full` on a 2023 Apple Silicon laptop, CPU only: 600 clips of 10 s, T=1000 frames, 120 epochs, **414 s wall clock**.
+The manuscript's saved synthetic run used 600 ten-second clips, 120 epochs, and took 323 s on the reported host CPU. Runtime varies by host.
 
-### Acceptance — 9 targets met
+### Software and modelled results
+
+These are software-run or modelled results, not measurements from an embedded device or field deployment.
 
 | Criterion | Measured | Target | Status |
 |---|---|---|---|
-| SNN test accuracy (synthetic) | 96.3% | >85% | PASS |
-| Ambient false-alert rate | 0.0% | <5% | PASS |
+| SNN test accuracy (synthetic, n=120) | 95.8% | >85% | PASS (synthetic only) |
+| Synthetic ambient alerts after confidence gate | 0/11 | — | Observed; too few clips to estimate a field rate |
 | Spike firing rate | 25.0% | 25% +/-5% | PASS |
-| Alert payload size | 116 B | <1000 B | PASS |
-| End-to-end latency p95 | 630 ms | <1500 ms | PASS |
-| Network delivery (worst) | 100% | >95% | PASS |
-| Network latency p99 (worst) | 582 ms | <1500 ms | PASS |
-| Operational endurance (worst) | 30 days | >=30 days | PASS |
-| Power reduction | 12x system / 18x compute | 10x | PASS |
+| CBC metadata message size | 116 B (beacon sent separately) | <1000 B | PASS |
+| Simulated topology delivery | 100% (200 packets per topology) | >95% | Simulation only |
+| Simulated network transit p99 (worst) | 582 ms | <1500 ms | Simulation only |
+| Solar-assisted mission projection | 30 days | >=30 days | Modelled; depends on assumed power and solar inputs |
+| System mean-power ratio | 12.0x (600 mW reference / 50.043 mW scenario) | — | Conditional model; not measured |
 
 > [!NOTE]
-> The power target is **10x**, not the 50-75x headline in the original architecture summary: that figure assumed 0.5 mW quiescent power, which ARCH_7's corrected model supersedes with 50 mW (ARM Cortex-M7 + always-on codec), capping the system-level ceiling at ~11x. The measured 12x clears the corrected 10x target, while the SNN compute path still beats the CNN by ~18x.
+> The power figures are scenario calculations using an assumed 50 mW MCU/audio baseline and an assumed 600 mW reference. They are not measured energy savings or a matched SNN-versus-CNN comparison.
 
-### Network (300 messages per scenario)
+### Network simulation (200 packets per topology)
 
 | Forest | Delivery | Latency mean / p99 | Avg hops |
 |---|---|---|---|
@@ -140,6 +141,26 @@ From `--preset full` on a 2023 Apple Silicon laptop, CPU only: 600 clips of 10 s
 ### Energy (30-day mission)
 
 All three forests survive 30 days with solar. Battery-only endurance is 16 days. Sundarbans has a daily deficit (-0.29 Wh/day) and needs a larger panel or second cell.
+
+### Data and real-audio validation
+
+The end-to-end quick and full presets use a **synthetic primary training corpus**. The 95.8% result above measures performance on a synthetic test split; it is not a real-world accuracy claim. The five-seed 80.2% experiment uses synthetic audio, ESC-50, and UrbanSound8K. FSC22 was explored separately, but its results are **unverified and pending validation**; they are not part of the 80.2% result:
+
+| Dataset | Dataset size / experiment status | Coverage in the Eco-Sentry taxonomy |
+|---|---:|---|
+| [ESC-50](https://github.com/karolpiczak/ESC-50) | 480 mapped clips | Chainsaw, vehicle, and ambient; no gunshot class |
+| [UrbanSound8K](https://urbansounddataset.weebly.com/urbansound8k.html) | Up to 2,374 mapped clips in full-budget retraining; 4,732 in zero-shot evaluation | Gunshot, vehicle, and urban ambient; no chainsaw class |
+| [FSC22 (Forest Sound Classification)](https://github.com/DeepMLK/FSC22) | 2,025 clips across 27 source classes; evaluation is unverified and pending | Includes forest audio, including Chainsaw and Gunshot; not used in the 80.2% experiment |
+
+The completed real-audio experiments below use ESC-50 and UrbanSound8K; FSC22 is not included in these reported results:
+
+| Evaluation | Result |
+|---|---|
+| Synthetic-only model, zero-shot on ESC-50 | 16.0% accuracy (480 clips) |
+| Synthetic-only model, zero-shot on UrbanSound8K | 7.8% accuracy (4,732 clips); 9.4% gunshot alert-decision rate (35/374), while argmax gunshot recall was 0% |
+| Retraining with synthetic + ESC-50 + UrbanSound8K, full-budget, 5 seeds | 80.2% ± 4.0% real-only test accuracy (670–671 clips per seed); 81.0% ± 9.2% ungated gunshot recall |
+
+The multi-seed combined retraining reused a fixed real test split, so the reported standard deviation reflects training/initialization variation, not variation across independently sampled test splits. The random excerpt splits also do not establish recording-level independence; excerpts from one source recording may occur in multiple partitions. The repository's [validation summary](artifacts/real_audio_validation/SUMMARY.md) contains preliminary FSC22 figures (71.3% with full mapping; 77.9% with minimal mapping), but these are **unverified and pending validation**: per-run FSC22 outputs and a complete protocol are not archived. Do not treat or cite them as validated results until they are reproduced and documented. These public-dataset results do not establish performance on deployment-site recordings, and the ambient class includes urban sounds.
 
 ---
 
@@ -166,11 +187,11 @@ python -m pytest tests/ -q
 </p>
 
 > [!WARNING]
-> The primary corpus is **synthetic**. The 96.3% accuracy is on synthetic audio where classes are cleanly separable by construction. Zero-shot and retraining experiments on ESC-50 and UrbanSound8K are in `artifacts/real_audio_validation/`, but field recordings from an actual forest remain untested.
+> The primary corpus is **synthetic**. The 95.8% test accuracy is on synthetic audio where classes are cleanly separable by construction, and should not be read as real-world accuracy. The reported 80.2% result uses ESC-50 and UrbanSound8K, not FSC22. FSC22 results are unverified and pending validation. Recording-independent and deployment-site validation remain untested.
 
 - **No firmware** — inference is pure NumPy; INT8 quantisation exists but there is no C export for Cortex-M4/M7
 - **No real MQTT client** — `gateway.MqttSink` records publishes in memory; swap for `paho-mqtt` at the same interface
-- **Energy figures are from spec tables**, not hardware measurements — the 50 mW quiescent number dominates every result
+- **Energy figures are modelled from assumed budgets**, not hardware measurements — the 50 mW baseline dominates the projection
 - **Network path-loss exponents** are literature estimates, not RSSI survey measurements
 - **SNN hyperparameters** are the documented defaults, not swept
 
@@ -181,7 +202,7 @@ python -m pytest tests/ -q
 - **Pure NumPy/SciPy** — keeps the surrogate-gradient mathematics visible and inspectable; the same forward pass serves as the edge inference path
 - **Every constant in `config.py`** — frozen dataclasses, each traceable to a design document
 - **Deterministic** — every stage takes an explicit seed; reruns reproduce
-- **4-class head** — gunshot, chainsaw, vehicle, ambient; the ambient class is what allows 0.0% false-alert rate
+- **4-class head** — gunshot, chainsaw, vehicle, ambient; a synthetic check observed 0 alerts on 11 ambient clips, which does not establish a field false-alert rate
 - **Adaptive spreading factor** — lowest SF that closes the link with 6 dB margin, keeping p99 latency under 600 ms
 - **AES-256-CBC** — random per-message IV, PBKDF2 key derivation; ECB was rejected because it leaks equality between identical plaintexts
 
@@ -197,7 +218,8 @@ python -m pytest tests/ -q
 | `docs/IMPLEMENTATION_PLAN_V2.md` | Task-by-task implementation runbook |
 | `docs/IMPLEMENTATION_SCHEDULE.md` | 20-day development timeline |
 | `docs/URBANSOUND8K_INTEGRATION_PLAN.md` | Real-audio validation experiments |
-| `scripts/` | ESC-50 and UrbanSound8K experiment runners |
+| `artifacts/real_audio_validation/SUMMARY.md` | Cross-dataset validation summary; FSC22 figures are unverified and pending validation |
+| `scripts/` | ESC-50, UrbanSound8K, and FSC22 loaders and experiment runners |
 | `tests/` | 145 tests covering unit, integration, gradient, crypto, network, and energy |
 
 ---
