@@ -274,6 +274,7 @@ def extract_mel_spectrogram(
     cfg: Optional[AudioConfig] = None,
     sr: Optional[int] = None,
     n_frames: Optional[int] = None,
+    use_bandpass: bool = True,
 ) -> np.ndarray:
     """Raw audio (array or file path) -> mel-spectrogram ``(T, 64)`` in dB.
 
@@ -301,9 +302,10 @@ def extract_mel_spectrogram(
 
     audio = normalize_rms(audio, cfg.target_rms)
     audio = fade_audio(audio, cfg.fade_ms, sr)
-    audio = bandpass_filter(
-        audio, cfg.bandpass_low_hz, cfg.bandpass_high_hz, sr, cfg.bandpass_order
-    )
+    if use_bandpass:
+        audio = bandpass_filter(
+            audio, cfg.bandpass_low_hz, cfg.bandpass_high_hz, sr, cfg.bandpass_order
+        )
 
     frames = frame_audio(audio, cfg.frame_length, cfg.hop_length, center=True)
     stft_mag = compute_stft(frames, n_fft=cfg.n_fft)

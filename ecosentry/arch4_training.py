@@ -534,6 +534,39 @@ def evaluate(
     }
 
 
+def _save_checkpoint(path: Path, model: SpikingNetwork, optimizer: Adam, rng: np.random.Generator,
+                     history: TrainingHistory, best_params: Dict[str, np.ndarray], patience: int, epoch: int) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {f"p_{k}": v for k, v in model.params.items()}
+    payload.update({f"bp_{k}": v for k, v in best_params.items()})
+    payload.update({f"m_{k}": v for k, v in optimizer.m.items()})
+    payload.update({f"v_{k}": v for k, v in optimizer.v.items()})
+    meta = {
+        "epoch": int(epoch), "patience": int(patience), "lr": float(optimizer.lr), "t": int(optimizer.t),
+        "rng_state": rng.bit_generator.state,
+        "history": history.to_dict(),
+    }
+    payload["_ck_meta"] = np.frombuffer(json.dumps(meta).encode("utf-8"), dtype=np.uint8)
+    np.savez_compressed(path, **payload)
+
+
+def _load_checkpoint(path: Path, model: SpikingNetwork, optimizer: Adam, rng: np.random.Generator):
+    data = np.load(Path(path), allow_pickle=True)
+    for k in model.params:
+        model.params[k] = data[f"p_{k}"].astype(np.float32)
+        optimizer.m[k] = data[f"m_{k}"].astype(np.float32)
+        optimizer.v[k] = data[f"v_{k}"].astype(np.float32)
+    best_params = {k: data[f"bp_{k}"].astype(np.float32) for k in model.params}
+    meta = json.loads(bytes(data["_ck_meta"]).decode("utf-8"))
+    rng.bit_generator.state = meta["rng_state"]
+    optimizer.lr = float(meta["lr"]); optimizer.t = int(meta["t"])
+    h = meta["history"]
+    history = TrainingHistory(h["epoch_losses"], h["train_accuracies"], h["val_losses"], h["val_accuracies"],
+                              h["best_val_loss"], h["best_epoch"], h["epochs_run"], h.get("seconds", 0.0))
+    return history, best_params, int(meta["patience"]), int(meta["epoch"])
+
+
 def train_snn(
     train_spikes: np.ndarray,
     train_labels: np.ndarray,
@@ -543,15 +576,18 @@ def train_snn(
     model: Optional[SpikingNetwork] = None,
     verbose: bool = True,
     log_every: int = 5,
+    checkpoint_path: Optional[Path] = None,
+    resume: bool = True,
 ) -> Tuple[SpikingNetwork, TrainingHistory]:
     """Mini-batch surrogate-gradient training with early stopping.
 
+    Supports mid-run checkpoint/resume (weights, optimizer, RNG, best, patience).
     Returns the best-validation-loss model and its training history.
     """
     cfg = cfg or SNNConfig()
     model = model or SpikingNetwork(cfg)
 
-    if cfg.calibrate_init:
+    if cfg.calibrate_init and not (resume and checkpoint_path and Path(checkpoint_path).exists()):
         probe = train_spikes[: min(cfg.batch_size, len(train_spikes))]
         calibrate_initialization(model, probe, cfg.init_target_rate, verbose=verbose)
 
@@ -565,9 +601,19 @@ def train_snn(
     history = TrainingHistory([], [], [], [], float("inf"), -1, 0, 0.0)
     best_params = {k: v.copy() for k, v in model.params.items()}
     patience = 0
+    start_epoch = 0
     started = time.time()
 
-    for epoch in range(cfg.epochs):
+    if resume and checkpoint_path and Path(checkpoint_path).exists():
+        history, best_params, patience, last_epoch = _load_checkpoint(Path(checkpoint_path), model, optimizer, rng)
+        start_epoch = last_epoch + 1
+        if verbose:
+            print(f"  resumed from checkpoint epoch {last_epoch+1} (patience {patience})")
+        if start_epoch >= cfg.epochs or (patience >= cfg.early_stopping_patience):
+            model.params = best_params
+            return model, history
+
+    for epoch in range(start_epoch, cfg.epochs):
         order = rng.permutation(n)
         epoch_loss = 0.0
         correct = 0
@@ -613,6 +659,9 @@ def train_snn(
                 f"val_loss={val['loss']:.4f} val_acc={val['accuracy']:.3f}  "
                 f"lr={optimizer.lr:.2e}"
             )
+
+        if checkpoint_path:
+            _save_checkpoint(Path(checkpoint_path), model, optimizer, rng, history, best_params, patience, epoch)
 
         if patience >= cfg.early_stopping_patience:
             if verbose:

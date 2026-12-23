@@ -1,0 +1,492 @@
+{
+  "aggregate": {
+    "n_runs": 10,
+    "accuracy": {
+      "mean": 0.5697530864197531,
+      "std": 0.04000933437802173,
+      "n": 10
+    },
+    "macro_f1": {
+      "mean": 0.549294738457794,
+      "std": 0.04267966240774221,
+      "n": 10
+    },
+    "per_class": {
+      "gunshot": {
+        "precision": {
+          "mean": 0.5163541940651915,
+          "std": 0.06630653237746655,
+          "n": 10
+        },
+        "recall": {
+          "mean": 0.7238095238095239,
+          "std": 0.12009066869446183,
+          "n": 10
+        },
+        "f1": {
+          "mean": 0.6001882346808456,
+          "std": 0.08037820128790932,
+          "n": 10
+        },
+        "support_total": 210
+      },
+      "chainsaw": {
+        "precision": {
+          "mean": 0.5996655631949749,
+          "std": 0.11911896036131742,
+          "n": 10
+        },
+        "recall": {
+          "mean": 0.3565217391304348,
+          "std": 0.09078527399052652,
+          "n": 10
+        },
+        "f1": {
+          "mean": 0.43535276281288493,
+          "std": 0.08326053437857464,
+          "n": 10
+        },
+        "support_total": 230
+      },
+      "vehicle": {
+        "precision": {
+          "mean": 0.6199573444689604,
+          "std": 0.046377028403161664,
+          "n": 10
+        },
+        "recall": {
+          "mean": 0.6724137931034482,
+          "std": 0.06264104180891363,
+          "n": 10
+        },
+        "f1": {
+          "mean": 0.6447127653925449,
+          "std": 0.051762495549069504,
+          "n": 10
+        },
+        "support_total": 580
+      },
+      "ambient": {
+        "precision": {
+          "mean": 0.5391583627994443,
+          "std": 0.042266832450746535,
+          "n": 10
+        },
+        "recall": {
+          "mean": 0.49833333333333335,
+          "std": 0.06211548384528075,
+          "n": 10
+        },
+        "f1": {
+          "mean": 0.5169251909449007,
+          "std": 0.049489021458273226,
+          "n": 10
+        },
+        "support_total": 600
+      }
+    },
+    "alerts": {
+      "gunshot": {
+        "alert_recall": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 10
+        },
+        "precision": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 10
+        },
+        "alerts_total": 3,
+        "true_alerts_total": 0,
+        "false_alerts_total": 3,
+        "support_total": 210
+      },
+      "chainsaw": {
+        "alert_recall": {
+          "mean": 0.004347826086956522,
+          "std": 0.013043478260869563,
+          "n": 10
+        },
+        "precision": {
+          "mean": 0.1,
+          "std": 0.30000000000000004,
+          "n": 10
+        },
+        "alerts_total": 2,
+        "true_alerts_total": 1,
+        "false_alerts_total": 1,
+        "support_total": 230
+      }
+    },
+    "pooled_confusion_matrix": [
+      [
+        152,
+        0,
+        31,
+        27
+      ],
+      [
+        8,
+        82,
+        36,
+        104
+      ],
+      [
+        47,
+        19,
+        390,
+        124
+      ],
+      [
+        88,
+        41,
+        172,
+        299
+      ]
+    ],
+    "pooled_n": 1620
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "seed": 42,
+      "n": 162,
+      "accuracy": 0.6049382716049383,
+      "macro_f1": 0.5946523689374824,
+      "recall_gunshot": 0.8095238095238095,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.43478260869565216,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.6551724137931034,
+      "support_vehicle": 58,
+      "recall_ambient": 0.55,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 1,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 1,
+      "alert_precision_chainsaw": 1.0,
+      "test_folds": {
+        "ESC-50": [
+          1
+        ],
+        "UrbanSound8K": [
+          1
+        ],
+        "FSC22": [
+          1
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "seed": 43,
+      "n": 162,
+      "accuracy": 0.654320987654321,
+      "macro_f1": 0.6368585806312217,
+      "recall_gunshot": 0.6666666666666666,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.43478260869565216,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.7931034482758621,
+      "support_vehicle": 58,
+      "recall_ambient": 0.6,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          2
+        ],
+        "UrbanSound8K": [
+          2
+        ],
+        "FSC22": [
+          2
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "seed": 44,
+      "n": 162,
+      "accuracy": 0.5740740740740741,
+      "macro_f1": 0.5642463738723401,
+      "recall_gunshot": 0.7619047619047619,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.391304347826087,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.6551724137931034,
+      "support_vehicle": 58,
+      "recall_ambient": 0.5,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          3
+        ],
+        "UrbanSound8K": [
+          3
+        ],
+        "FSC22": [
+          3
+        ]
+      }
+    },
+    {
+      "run": 4,
+      "seed": 45,
+      "n": 162,
+      "accuracy": 0.5493827160493827,
+      "macro_f1": 0.49132102952045564,
+      "recall_gunshot": 0.42857142857142855,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.2608695652173913,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.6896551724137931,
+      "support_vehicle": 58,
+      "recall_ambient": 0.5666666666666667,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 1,
+      "false_alerts_chainsaw": 1,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          4
+        ],
+        "UrbanSound8K": [
+          4
+        ],
+        "FSC22": [
+          4
+        ]
+      }
+    },
+    {
+      "run": 5,
+      "seed": 46,
+      "n": 162,
+      "accuracy": 0.5370370370370371,
+      "macro_f1": 0.5317307692307692,
+      "recall_gunshot": 0.7142857142857143,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.391304347826087,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.603448275862069,
+      "support_vehicle": 58,
+      "recall_ambient": 0.4666666666666667,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          5
+        ],
+        "UrbanSound8K": [
+          5
+        ],
+        "FSC22": [
+          5
+        ]
+      }
+    },
+    {
+      "run": 6,
+      "seed": 47,
+      "n": 162,
+      "accuracy": 0.5123456790123457,
+      "macro_f1": 0.5283285400881219,
+      "recall_gunshot": 0.7619047619047619,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.4782608695652174,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.5862068965517241,
+      "support_vehicle": 58,
+      "recall_ambient": 0.36666666666666664,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          1
+        ],
+        "UrbanSound8K": [
+          6
+        ],
+        "FSC22": [
+          1
+        ]
+      }
+    },
+    {
+      "run": 7,
+      "seed": 48,
+      "n": 162,
+      "accuracy": 0.6049382716049383,
+      "macro_f1": 0.5831306156293496,
+      "recall_gunshot": 0.8095238095238095,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.391304347826087,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.7586206896551724,
+      "support_vehicle": 58,
+      "recall_ambient": 0.4666666666666667,
+      "support_ambient": 60,
+      "alerts_gunshot": 1,
+      "false_alerts_gunshot": 1,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          2
+        ],
+        "UrbanSound8K": [
+          7
+        ],
+        "FSC22": [
+          2
+        ]
+      }
+    },
+    {
+      "run": 8,
+      "seed": 49,
+      "n": 162,
+      "accuracy": 0.5679012345679012,
+      "macro_f1": 0.5289696841974179,
+      "recall_gunshot": 0.9047619047619048,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.17391304347826086,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.6551724137931034,
+      "support_vehicle": 58,
+      "recall_ambient": 0.5166666666666667,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          3
+        ],
+        "UrbanSound8K": [
+          8
+        ],
+        "FSC22": [
+          3
+        ]
+      }
+    },
+    {
+      "run": 9,
+      "seed": 50,
+      "n": 162,
+      "accuracy": 0.5308641975308642,
+      "macro_f1": 0.5011141145528931,
+      "recall_gunshot": 0.7142857142857143,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.2608695652173913,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.6206896551724138,
+      "support_vehicle": 58,
+      "recall_ambient": 0.48333333333333334,
+      "support_ambient": 60,
+      "alerts_gunshot": 0,
+      "false_alerts_gunshot": 0,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          4
+        ],
+        "UrbanSound8K": [
+          9
+        ],
+        "FSC22": [
+          4
+        ]
+      }
+    },
+    {
+      "run": 10,
+      "seed": 51,
+      "n": 162,
+      "accuracy": 0.5617283950617284,
+      "macro_f1": 0.5325953079178886,
+      "recall_gunshot": 0.6666666666666666,
+      "support_gunshot": 21,
+      "recall_chainsaw": 0.34782608695652173,
+      "support_chainsaw": 23,
+      "recall_vehicle": 0.7068965517241379,
+      "support_vehicle": 58,
+      "recall_ambient": 0.4666666666666667,
+      "support_ambient": 60,
+      "alerts_gunshot": 2,
+      "false_alerts_gunshot": 2,
+      "true_alerts_gunshot": 0,
+      "alert_precision_gunshot": 0.0,
+      "alerts_chainsaw": 0,
+      "false_alerts_chainsaw": 0,
+      "true_alerts_chainsaw": 0,
+      "alert_precision_chainsaw": 0.0,
+      "test_folds": {
+        "ESC-50": [
+          5
+        ],
+        "UrbanSound8K": [
+          10
+        ],
+        "FSC22": [
+          5
+        ]
+      }
+    }
+  ]
+}

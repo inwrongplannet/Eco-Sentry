@@ -52,6 +52,9 @@ class SynthSample:
     forest: str
     source: str
     sample_rate: int
+    is_real: bool = False
+    fold: Optional[int] = None
+    recording_id: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------

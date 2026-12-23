@@ -86,6 +86,9 @@ def load_esc50_corpus(
                 forest="mixed",
                 source=f"ESC-50:{category}:fold{row['fold']}",
                 sample_rate=sr,
+                is_real=True,
+                fold=int(row['fold']),
+                recording_id=f"ESC-50:{row['filename']}",
             )
         )
         counts[category] = counts.get(category, 0) + 1

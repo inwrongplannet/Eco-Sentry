@@ -325,6 +325,8 @@ def run_training_stage(
         dataset["val"]["labels"],
         snn_cfg,
         verbose=verbose,
+        checkpoint_path=out_dir / "checkpoint.npz",
+        resume=True,
     )
 
     test = evaluate(model, dataset["test"]["spikes"], dataset["test"]["labels"], snn_cfg.batch_size)

@@ -91,6 +91,9 @@ def load_fsc22_corpus(
                 forest="mixed",
                 source=f"FSC22:{category}:id{row['Class ID']}",
                 sample_rate=sr,
+                is_real=True,
+                fold=None,  # FSC22 has no official folds; assigned deterministically by runner
+                recording_id=f"FSC22:{row['Source File Name']}",
             )
         )
         counts[category] = counts.get(category, 0) + 1

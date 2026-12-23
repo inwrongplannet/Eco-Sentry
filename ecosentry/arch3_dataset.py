@@ -206,10 +206,17 @@ def apply_forest_normalization(
     forest_assignment: Sequence[str],
     cfg: Optional[DatasetConfig] = None,
     rng: Optional[np.random.Generator] = None,
+    enabled: bool = True,
 ) -> np.ndarray:
-    """Apply the per-forest normaliser to every sample in ``spikes``."""
+    """Apply the per-forest normaliser to every sample in ``spikes``.
+
+    When ``enabled`` is False, returns a float32 copy without density forcing
+    (Arm A / live-inference-matched path).
+    """
     cfg = cfg or DatasetConfig()
     rng = rng or np.random.default_rng(cfg.seed)
+    if not enabled:
+        return np.asarray(spikes, dtype=np.float32)
 
     out = np.zeros(spikes.shape, dtype=np.float32)
     for i, forest in enumerate(forest_assignment):
@@ -416,10 +423,14 @@ def prepare_dataset(
     forest_assignment: Sequence[str],
     cfg: Optional[DatasetConfig] = None,
     verbose: bool = True,
+    normalize: bool = True,
+    augment: bool = True,
 ) -> Dict:
     """consolidate -> normalise -> split -> augment.
 
     ``spikes`` is ``(N, T, 64, 1)`` (or ``(N, T, 64)``) as produced by ARCH_2.
+    ``normalize`` controls forced density normalisation (Arm A=False, Arm B=True).
+    ``augment`` controls training augmentation (ablation V3 sets False).
     """
     cfg = cfg or DatasetConfig()
     spikes = np.asarray(spikes, dtype=np.float32)
@@ -428,22 +439,25 @@ def prepare_dataset(
     if verbose:
         print(f"[ARCH_3 1/4] consolidated {len(spikes)} samples, shape {spikes.shape}")
 
-    normalized = apply_forest_normalization(spikes, forest_assignment, cfg)
+    normalized = apply_forest_normalization(spikes, forest_assignment, cfg, enabled=normalize)
     if verbose:
         rate = float((normalized > 0).mean())
-        print(f"[ARCH_3 2/4] forest normalisation done, firing rate {rate:.1%}")
+        print(f"[ARCH_3 2/4] forest normalisation done (enabled={normalize}), firing rate {rate:.1%}")
 
     split = create_stratified_splits(normalized, labels, forest_assignment, cfg)
     if verbose:
         print(f"[ARCH_3 3/4] split {verify_class_balance(split)}")
 
-    aug_spikes, aug_labels = create_augmented_dataset(
-        split["train"]["spikes"], split["train"]["labels"], cfg
-    )
+    if augment:
+        aug_spikes, aug_labels = create_augmented_dataset(
+            split["train"]["spikes"], split["train"]["labels"], cfg
+        )
+    else:
+        aug_spikes, aug_labels = split["train"]["spikes"], np.asarray(split["train"]["labels"])
     if verbose:
         print(
             f"[ARCH_3 4/4] augmented train {len(split['train']['spikes'])} "
-            f"-> {len(aug_spikes)} samples"
+            f"-> {len(aug_spikes)} samples (augment={augment})"
         )
 
     return {
@@ -458,6 +472,8 @@ def prepare_dataset(
             "total_test": int(len(split["test"]["labels"])),
             "class_names": CLASS_NAMES,
             "target_firing_rate": cfg.target_firing_rate,
+            "normalization_enabled": bool(normalize),
+            "augmentation_enabled": bool(augment),
             "n_frames": int(spikes.shape[1]),
             "n_neurons": int(spikes.shape[2]),
         },

@@ -1,0 +1,362 @@
+[
+  {
+    "run": 1,
+    "seed": 42,
+    "current": {
+      "gunshot": {
+        "threshold": 0.9,
+        "true_alerts": 0,
+        "false_alerts": 9,
+        "alerts": 9,
+        "precision": 0.0,
+        "alert_recall": 0.0,
+        "support": 100
+      },
+      "chainsaw": {
+        "threshold": 0.8,
+        "true_alerts": 0,
+        "false_alerts": 0,
+        "alerts": 0,
+        "precision": 0.0,
+        "alert_recall": 0.0,
+        "support": 38
+      }
+    },
+    "chosen_on_val": {
+      "gunshot": {
+        "threshold": 0.0,
+        "recall": 0.803921568627451,
+        "fa_rate": 0.035256410256410256,
+        "precision": 0.7884615384615384,
+        "tp": 41,
+        "fp": 11,
+        "support": 51,
+        "non_threat": 312,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      },
+      "chainsaw": {
+        "threshold": 0.0,
+        "recall": 0.2608695652173913,
+        "fa_rate": 0.0058823529411764705,
+        "precision": 0.75,
+        "tp": 6,
+        "fp": 2,
+        "support": 23,
+        "non_threat": 340,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      }
+    },
+    "chosen_on_test": {
+      "gunshot": {
+        "threshold": 0.0,
+        "true_alerts": 58,
+        "false_alerts": 31,
+        "alerts": 89,
+        "precision": 0.651685393258427,
+        "alert_recall": 0.58,
+        "support": 100
+      },
+      "chainsaw": {
+        "threshold": 0.0,
+        "true_alerts": 5,
+        "false_alerts": 6,
+        "alerts": 11,
+        "precision": 0.45454545454545453,
+        "alert_recall": 0.13157894736842105,
+        "support": 38
+      }
+    },
+    "val_real_n": 363,
+    "test_real_n": 624
+  },
+  {
+    "run": 2,
+    "seed": 43,
+    "current": {
+      "gunshot": {
+        "threshold": 0.9,
+        "true_alerts": 1,
+        "false_alerts": 0,
+        "alerts": 1,
+        "precision": 1.0,
+        "alert_recall": 0.009615384615384616,
+        "support": 104
+      },
+      "chainsaw": {
+        "threshold": 0.8,
+        "true_alerts": 1,
+        "false_alerts": 1,
+        "alerts": 2,
+        "precision": 0.5,
+        "alert_recall": 0.02631578947368421,
+        "support": 38
+      }
+    },
+    "chosen_on_val": {
+      "gunshot": {
+        "threshold": 0.0,
+        "recall": 0.6727272727272727,
+        "fa_rate": 0.04843304843304843,
+        "precision": 0.6851851851851852,
+        "tp": 37,
+        "fp": 17,
+        "support": 55,
+        "non_threat": 351,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      },
+      "chainsaw": {
+        "threshold": 0.45007994771003723,
+        "recall": 0.17391304347826086,
+        "fa_rate": 0.0026109660574412533,
+        "precision": 0.8,
+        "tp": 4,
+        "fp": 1,
+        "support": 23,
+        "non_threat": 383,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      }
+    },
+    "chosen_on_test": {
+      "gunshot": {
+        "threshold": 0.0,
+        "true_alerts": 75,
+        "false_alerts": 20,
+        "alerts": 95,
+        "precision": 0.7894736842105263,
+        "alert_recall": 0.7211538461538461,
+        "support": 104
+      },
+      "chainsaw": {
+        "threshold": 0.45007994771003723,
+        "true_alerts": 7,
+        "false_alerts": 4,
+        "alerts": 11,
+        "precision": 0.6363636363636364,
+        "alert_recall": 0.18421052631578946,
+        "support": 38
+      }
+    },
+    "val_real_n": 406,
+    "test_real_n": 641
+  },
+  {
+    "run": 3,
+    "seed": 44,
+    "current": {
+      "gunshot": {
+        "threshold": 0.9,
+        "true_alerts": 0,
+        "false_alerts": 0,
+        "alerts": 0,
+        "precision": 0.0,
+        "alert_recall": 0.0,
+        "support": 116
+      },
+      "chainsaw": {
+        "threshold": 0.8,
+        "true_alerts": 1,
+        "false_alerts": 0,
+        "alerts": 1,
+        "precision": 1.0,
+        "alert_recall": 0.02631578947368421,
+        "support": 38
+      }
+    },
+    "chosen_on_val": {
+      "gunshot": {
+        "threshold": 0.638862669467926,
+        "recall": 0.4090909090909091,
+        "fa_rate": 0.046822742474916385,
+        "precision": 0.6585365853658537,
+        "tp": 27,
+        "fp": 14,
+        "support": 66,
+        "non_threat": 299,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      },
+      "chainsaw": {
+        "threshold": 0.4377679228782654,
+        "recall": 0.391304347826087,
+        "fa_rate": 0.008771929824561403,
+        "precision": 0.75,
+        "tp": 9,
+        "fp": 3,
+        "support": 23,
+        "non_threat": 342,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      }
+    },
+    "chosen_on_test": {
+      "gunshot": {
+        "threshold": 0.638862669467926,
+        "true_alerts": 74,
+        "false_alerts": 17,
+        "alerts": 91,
+        "precision": 0.8131868131868132,
+        "alert_recall": 0.6379310344827587,
+        "support": 116
+      },
+      "chainsaw": {
+        "threshold": 0.4377679228782654,
+        "true_alerts": 11,
+        "false_alerts": 2,
+        "alerts": 13,
+        "precision": 0.8461538461538461,
+        "alert_recall": 0.2894736842105263,
+        "support": 38
+      }
+    },
+    "val_real_n": 365,
+    "test_real_n": 670
+  },
+  {
+    "run": 4,
+    "seed": 45,
+    "current": {
+      "gunshot": {
+        "threshold": 0.9,
+        "true_alerts": 0,
+        "false_alerts": 0,
+        "alerts": 0,
+        "precision": 0.0,
+        "alert_recall": 0.0,
+        "support": 111
+      },
+      "chainsaw": {
+        "threshold": 0.8,
+        "true_alerts": 1,
+        "false_alerts": 0,
+        "alerts": 1,
+        "precision": 1.0,
+        "alert_recall": 0.02631578947368421,
+        "support": 38
+      }
+    },
+    "chosen_on_val": {
+      "gunshot": {
+        "threshold": 0.5410169363021851,
+        "recall": 0.5217391304347826,
+        "fa_rate": 0.0462046204620462,
+        "precision": 0.631578947368421,
+        "tp": 24,
+        "fp": 14,
+        "support": 46,
+        "non_threat": 303,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      },
+      "chainsaw": {
+        "threshold": 0.0,
+        "recall": 0.08695652173913043,
+        "fa_rate": 0.003067484662576687,
+        "precision": 0.6666666666666666,
+        "tp": 2,
+        "fp": 1,
+        "support": 23,
+        "non_threat": 326,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      }
+    },
+    "chosen_on_test": {
+      "gunshot": {
+        "threshold": 0.5410169363021851,
+        "true_alerts": 52,
+        "false_alerts": 18,
+        "alerts": 70,
+        "precision": 0.7428571428571429,
+        "alert_recall": 0.46846846846846846,
+        "support": 111
+      },
+      "chainsaw": {
+        "threshold": 0.0,
+        "true_alerts": 3,
+        "false_alerts": 0,
+        "alerts": 3,
+        "precision": 1.0,
+        "alert_recall": 0.07894736842105263,
+        "support": 38
+      }
+    },
+    "val_real_n": 349,
+    "test_real_n": 615
+  },
+  {
+    "run": 5,
+    "seed": 46,
+    "current": {
+      "gunshot": {
+        "threshold": 0.9,
+        "true_alerts": 2,
+        "false_alerts": 1,
+        "alerts": 3,
+        "precision": 0.6666666666666666,
+        "alert_recall": 0.021505376344086023,
+        "support": 93
+      },
+      "chainsaw": {
+        "threshold": 0.8,
+        "true_alerts": 0,
+        "false_alerts": 1,
+        "alerts": 1,
+        "precision": 0.0,
+        "alert_recall": 0.0,
+        "support": 38
+      }
+    },
+    "chosen_on_val": {
+      "gunshot": {
+        "threshold": 0.0,
+        "recall": 0.64,
+        "fa_rate": 0.03257328990228013,
+        "precision": 0.7619047619047619,
+        "tp": 32,
+        "fp": 10,
+        "support": 50,
+        "non_threat": 307,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      },
+      "chainsaw": {
+        "threshold": 0.4144349992275238,
+        "recall": 0.08695652173913043,
+        "fa_rate": 0.008982035928143712,
+        "precision": 0.4,
+        "tp": 2,
+        "fp": 3,
+        "support": 23,
+        "non_threat": 334,
+        "constraint_satisfied": true,
+        "rule": "highest recall with <=5% false alerts on non-threat real validation clips; tie-break lower FA rate, higher precision, lower threshold"
+      }
+    },
+    "chosen_on_test": {
+      "gunshot": {
+        "threshold": 0.0,
+        "true_alerts": 57,
+        "false_alerts": 22,
+        "alerts": 79,
+        "precision": 0.7215189873417721,
+        "alert_recall": 0.6129032258064516,
+        "support": 93
+      },
+      "chainsaw": {
+        "threshold": 0.4144349992275238,
+        "true_alerts": 10,
+        "false_alerts": 5,
+        "alerts": 15,
+        "precision": 0.6666666666666666,
+        "alert_recall": 0.2631578947368421,
+        "support": 38
+      }
+    },
+    "val_real_n": 357,
+    "test_real_n": 604
+  }
+]

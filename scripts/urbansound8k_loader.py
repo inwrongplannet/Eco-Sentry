@@ -93,6 +93,9 @@ def load_urbansound8k_corpus(
                 forest="mixed",
                 source=f"UrbanSound8K:{category}:fold{fold}",
                 sample_rate=sr,
+                is_real=True,
+                fold=int(fold),
+                recording_id=f"US8K:{row.get('fsID', row['slice_file_name'])}",
             )
         )
         counts[category] = counts.get(category, 0) + 1
