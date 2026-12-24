@@ -375,13 +375,16 @@ def create_augmented_dataset(
     cfg = cfg or DatasetConfig()
     rng = np.random.default_rng(cfg.seed + 1)
 
-    aug_spikes = [train_spikes]
-    aug_labels = [np.asarray(train_labels)]
-
+    # One preallocated output: concatenating copies tripled peak memory.
     n = len(train_spikes)
-    for _ in range(max(cfg.augmentation_factor - 1, 0)):
-        batch = np.empty_like(train_spikes)
-        batch_labels = np.empty(n, dtype=np.int64)
+    copies = max(cfg.augmentation_factor - 1, 0) + 1
+    out_spikes = np.empty((n * copies, *train_spikes.shape[1:]), dtype=np.float32)
+    out_labels = np.empty(n * copies, dtype=np.int64)
+    out_spikes[:n] = train_spikes
+    out_labels[:n] = train_labels
+    for c in range(1, copies):
+        batch = out_spikes[c * n : (c + 1) * n]
+        batch_labels = out_labels[c * n : (c + 1) * n]
         for i in range(n):
             sample = train_spikes[i]
             label = int(train_labels[i])
@@ -403,13 +406,8 @@ def create_augmented_dataset(
 
             batch[i] = sample
             batch_labels[i] = label
-        aug_spikes.append(batch)
-        aug_labels.append(batch_labels)
 
-    return (
-        np.concatenate(aug_spikes, axis=0).astype(np.float32),
-        np.concatenate(aug_labels, axis=0).astype(np.int64),
-    )
+    return out_spikes, out_labels
 
 
 # ---------------------------------------------------------------------------

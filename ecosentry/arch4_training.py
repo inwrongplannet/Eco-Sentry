@@ -548,7 +548,9 @@ def _save_checkpoint(path: Path, model: SpikingNetwork, optimizer: Adam, rng: np
         "history": history.to_dict(),
     }
     payload["_ck_meta"] = np.frombuffer(json.dumps(meta).encode("utf-8"), dtype=np.uint8)
-    np.savez_compressed(path, **payload)
+    tmp = path.with_name(path.stem + ".tmp.npz")  # atomic: a crash never leaves half a file
+    np.savez_compressed(tmp, **payload)
+    tmp.replace(path)
 
 
 def _load_checkpoint(path: Path, model: SpikingNetwork, optimizer: Adam, rng: np.random.Generator):
@@ -578,14 +580,20 @@ def train_snn(
     log_every: int = 5,
     checkpoint_path: Optional[Path] = None,
     resume: bool = True,
+    class_weights: Optional[np.ndarray] = None,
 ) -> Tuple[SpikingNetwork, TrainingHistory]:
     """Mini-batch surrogate-gradient training with early stopping.
 
     Supports mid-run checkpoint/resume (weights, optimizer, RNG, best, patience).
+    ``class_weights`` (per class) weights both the training loss and the validation
+    loss used for early stopping; it needs a model with ``loss_and_grads``.
     Returns the best-validation-loss model and its training history.
     """
     cfg = cfg or SNNConfig()
     model = model or SpikingNetwork(cfg)
+    fast = hasattr(model, "loss_and_grads")
+    if class_weights is not None and not fast:
+        raise ValueError("class_weights needs FastSpikingNetwork")
 
     if cfg.calibrate_init and not (resume and checkpoint_path and Path(checkpoint_path).exists()):
         probe = train_spikes[: min(cfg.batch_size, len(train_spikes))]
@@ -604,9 +612,11 @@ def train_snn(
     start_epoch = 0
     started = time.time()
 
+    previous_seconds = 0.0
     if resume and checkpoint_path and Path(checkpoint_path).exists():
         history, best_params, patience, last_epoch = _load_checkpoint(Path(checkpoint_path), model, optimizer, rng)
         start_epoch = last_epoch + 1
+        previous_seconds = history.seconds
         if verbose:
             print(f"  resumed from checkpoint epoch {last_epoch+1} (patience {patience})")
         if start_epoch >= cfg.epochs or (patience >= cfg.early_stopping_patience):
@@ -623,23 +633,32 @@ def train_snn(
             xb = train_spikes[idx]
             yb = train_labels[idx]
 
-            out = model.forward(xb, record=True)
-            loss, grads = model.backward(out["cache"], out["logits"], yb)
+            if fast:
+                loss, grads, logits = model.loss_and_grads(xb, yb, class_weights)
+            else:
+                out = model.forward(xb, record=True)
+                logits = out["logits"]
+                loss, grads = model.backward(out["cache"], logits, yb)
             clip_gradients(grads, cfg.grad_clip)
             optimizer.step(model.params, grads)
 
             epoch_loss += loss * len(idx)
-            correct += int(np.sum(softmax(out["logits"]).argmax(axis=1) == yb))
+            correct += int(np.sum(softmax(logits).argmax(axis=1) == yb))
 
         train_loss = epoch_loss / max(n, 1)
         train_acc = correct / max(n, 1)
         val = evaluate(model, val_spikes, val_labels, cfg.batch_size)
+        if class_weights is not None:
+            picked = val["probabilities"][np.arange(len(val_labels)), val_labels].astype(np.float64)
+            weights = np.asarray(class_weights, np.float64)[val_labels]
+            val["loss"] = float(-np.mean(weights * np.log(np.clip(picked, 1e-12, 1.0))))
 
         history.epoch_losses.append(train_loss)
         history.train_accuracies.append(train_acc)
         history.val_losses.append(val["loss"])
         history.val_accuracies.append(val["accuracy"])
         history.epochs_run = epoch + 1
+        history.seconds = previous_seconds + time.time() - started
 
         if (epoch + 1) % cfg.lr_decay_every == 0:
             optimizer.lr *= cfg.lr_decay
@@ -669,7 +688,7 @@ def train_snn(
             break
 
     model.params = best_params
-    history.seconds = time.time() - started
+    history.seconds = previous_seconds + time.time() - started
     model.metadata = {
         "training_history": history.to_dict(),
         "n_train": int(n),
