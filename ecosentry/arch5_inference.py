@@ -16,9 +16,9 @@ from typing import Deque, Dict, Optional, Sequence
 import numpy as np
 
 from .arch1_audio import extract_mel_spectrogram
-from .arch2_spikes import convert_mel_to_spikes
+from .arch2_spikes import convert_mel_to_spikes, standardize_mel
 from .arch4_training import SpikingNetwork, softmax
-from .config import AudioConfig, InferenceConfig, SpikeConfig, THREAT_CLASSES
+from .config import AudioConfig, DatasetConfig, InferenceConfig, SpikeConfig, THREAT_CLASSES
 
 __all__ = [
     "classify_with_confidence",
@@ -121,6 +121,10 @@ def quantization_error(model: SpikingNetwork) -> Dict[str, float]:
 class EcoSentryInference:
     """Edge inference engine: audio in, alert decision out.
 
+    A model saved with ``band_mean`` and ``band_sd`` was trained on graded input
+    (standardised log-mel levels) and gets exactly that.  Any other model gets
+    input spikes.
+
     Example
     -------
     >>> engine = EcoSentryInference.from_checkpoint("models/snn.npz")   # doctest: +SKIP
@@ -142,8 +146,19 @@ class EcoSentryInference:
         self.spike_cfg = spike_cfg or SpikeConfig()
         self.cfg = infer_cfg or InferenceConfig()
         self.n_frames = n_frames
-        meta_gain = (model.metadata or {}).get("spike_gain")
-        self.spike_gain = spike_gain if spike_gain is not None else meta_gain
+        meta = model.metadata or {}
+        self.spike_gain = spike_gain if spike_gain is not None else meta.get("spike_gain")
+
+        self.band_stats = None
+        if "band_mean" in meta or "band_sd" in meta:
+            stats = [np.asarray(meta.get(k, ()), dtype=np.float32) for k in ("band_mean", "band_sd")]
+            if any(s.shape != (self.audio_cfg.n_mels,) for s in stats) or not np.all(stats[1] > 0):
+                raise ValueError("graded model needs one band_mean and one positive band_sd per mel band")
+            if self.spike_gain is not None:
+                raise ValueError("this model was trained on graded input; spike_gain does not apply")
+            self.band_stats = stats
+            if n_frames is None:
+                self.n_frames = DatasetConfig().n_frames
 
         self.history: Deque[int] = deque(maxlen=self.cfg.history_size)
         self.last_alert_time: Optional[float] = None
@@ -159,6 +174,7 @@ class EcoSentryInference:
 
     def audio_to_spikes(self, audio: np.ndarray, sr: Optional[int] = None) -> np.ndarray:
         """ARCH_1 + ARCH_2 front-end -> spike tensor ``(T, 64, 1)``."""
+        self._require_spike_model()
         mel = extract_mel_spectrogram(
             audio, self.audio_cfg, sr=sr, n_frames=self.n_frames
         )
@@ -166,10 +182,26 @@ class EcoSentryInference:
             mel, self.spike_cfg, db_floor=self.audio_cfg.db_floor, gain=self.spike_gain
         )["spikes"]
 
+    def _require_spike_model(self) -> None:
+        if self.band_stats is not None:
+            raise ValueError("this model was trained on graded input, not spikes; use process_audio")
+
+    def _encode(self, mel: np.ndarray) -> np.ndarray:
+        """Mel-spectrogram -> the kind of input this model was trained on."""
+        if self.band_stats is not None:
+            return standardize_mel(mel, *self.band_stats, db_floor=self.audio_cfg.db_floor)
+        return convert_mel_to_spikes(
+            mel, self.spike_cfg, db_floor=self.audio_cfg.db_floor, gain=self.spike_gain
+        )["spikes"]
+
     # -- inference ----------------------------------------------------------
 
     def classify_spikes(self, spikes: np.ndarray) -> Dict:
-        logits = self.model.predict_logits(spikes)
+        self._require_spike_model()
+        return self._classify(spikes)
+
+    def _classify(self, x: np.ndarray) -> Dict:
+        logits = self.model.predict_logits(x)
         return classify_with_confidence(
             logits[0], self.model.class_names, self.cfg.softmax_temperature
         )
@@ -193,13 +225,11 @@ class EcoSentryInference:
         t_mel = (time.perf_counter() - t0) * 1000.0
 
         t0 = time.perf_counter()
-        spikes = convert_mel_to_spikes(
-            mel, self.spike_cfg, db_floor=self.audio_cfg.db_floor, gain=self.spike_gain
-        )["spikes"]
-        t_spike = (time.perf_counter() - t0) * 1000.0
+        x = self._encode(mel)
+        t_encode = (time.perf_counter() - t0) * 1000.0
 
         t0 = time.perf_counter()
-        result = self.classify_spikes(spikes)
+        result = self._classify(x)
         t_snn = (time.perf_counter() - t0) * 1000.0
 
         return self._decide(
@@ -207,8 +237,8 @@ class EcoSentryInference:
             timestamp,
             use_temporal_filter,
             latency_ms=(time.perf_counter() - started) * 1000.0,
-            breakdown={"mel_ms": t_mel, "spike_ms": t_spike, "snn_ms": t_snn},
-            firing_rate=float(spikes.mean()),
+            breakdown={"mel_ms": t_mel, "spike_ms": t_encode, "snn_ms": t_snn},
+            firing_rate=None if self.band_stats is not None else float(x.mean()),
         )
 
     def process_spikes(
@@ -239,15 +269,18 @@ class EcoSentryInference:
         use_temporal_filter: bool,
         latency_ms: float,
         breakdown: Dict[str, float],
-        firing_rate: float,
+        firing_rate: Optional[float],
     ) -> Dict:
         self.history.append(result["class_id"])
 
         class_id = result["class_id"]
         confidence = result["confidence"]
         agreement = 1.0
+        alone = class_id in self.cfg.single_window_classes and confidence > self.cfg.class_thresholds.get(
+            class_id, self.cfg.default_threshold
+        )
 
-        if use_temporal_filter and len(self.history) > 1:
+        if use_temporal_filter and not alone and len(self.history) > 1:
             window = min(self.cfg.temporal_window, len(self.history))
             voted, agreement = temporal_filter(self.history, window)
             if voted is not None and voted != class_id:
@@ -287,7 +320,8 @@ class EcoSentryInference:
             "sequence": int(self.sequence_number),
             "latency_ms": float(latency_ms),
             "latency_breakdown_ms": {k: float(v) for k, v in breakdown.items()},
-            "input_firing_rate": firing_rate,
+            "input_mode": "spikes" if self.band_stats is None else "graded",
+            "input_firing_rate": firing_rate,  # None for graded input
         }
 
     def reset(self) -> None:

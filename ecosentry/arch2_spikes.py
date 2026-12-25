@@ -22,6 +22,7 @@ from .config import SpikeConfig
 
 __all__ = [
     "normalize_mel_input",
+    "standardize_mel",
     "lif_neurons",
     "compute_spike_latencies",
     "convert_mel_to_spikes",
@@ -42,6 +43,21 @@ def normalize_mel_input(mel_spec: np.ndarray, db_floor: float = -80.0) -> np.nda
     """Map dB mel-spectrogram [-80, 0] -> [0, 1] drive current."""
     mel_norm = (np.asarray(mel_spec, dtype=np.float32) - db_floor) / abs(db_floor)
     return np.clip(mel_norm, 0.0, 1.0).astype(np.float32)
+
+
+def standardize_mel(
+    mel_spec: np.ndarray, band_mean: np.ndarray, band_sd: np.ndarray, db_floor: float = -80.0
+) -> np.ndarray:
+    """Graded input ``(T, 64, 1)``: each band's level, standardised with training-clip statistics.
+
+    Silent or padded frames stay zero.  Must match ``encode_graded`` in ``scripts/final_runner.py``,
+    which prepared the input the graded models were trained on.
+    """
+    drive = normalize_mel_input(mel_spec, db_floor)
+    out = np.zeros((*drive.shape, 1), dtype=np.float32)
+    on = drive.max(axis=1) > 0
+    out[on, :, 0] = (drive[on] - band_mean) / band_sd
+    return out
 
 
 # ---------------------------------------------------------------------------

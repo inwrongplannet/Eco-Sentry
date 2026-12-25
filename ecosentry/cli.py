@@ -127,7 +127,7 @@ def cmd_infer(args) -> int:
         return 1
 
     engine = EcoSentryInference.from_checkpoint(args.model)
-    engine.n_frames = (engine.model.metadata or {}).get("n_frames")
+    engine.n_frames = (engine.model.metadata or {}).get("n_frames") or engine.n_frames
 
     audio, sr = load_audio(args.audio, engine.audio_cfg.sample_rate, engine.audio_cfg.max_duration_s)
     result = engine.process_audio(audio, sr, use_temporal_filter=False)

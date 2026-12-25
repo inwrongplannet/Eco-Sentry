@@ -215,6 +215,9 @@ class InferenceConfig:
         default_factory=lambda: {0: 0.90, 1: 0.80, 2: 0.95}
     )
     temporal_window: int = 5
+    #: Classes that alert on one confident window, without the majority vote.
+    #: A gunshot fills a single window, so the vote would always suppress it.
+    single_window_classes: Tuple[int, ...] = (0,)
     history_size: int = 10
     min_alert_interval_s: float = 1.0
     softmax_temperature: float = 1.0
